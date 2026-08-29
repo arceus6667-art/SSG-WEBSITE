@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { PageRoute, StudentProfile } from '../../types';
 import { getActiveUser, fetchStudentProfile, signOutStudent, AuthUser } from '../../lib/studentData';
+import { Logo } from '../../components/Logo';
 
 interface DashboardLayoutProps {
   currentRoute: PageRoute;
@@ -89,13 +90,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             onClick={() => onNavigate('dashboard')}
             className="flex items-center gap-2 cursor-pointer group"
           >
-            <div className="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-200">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="font-bold text-base tracking-tight text-slate-900 hidden sm:inline">SKILL SET GO</span>
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 ml-1">Student Portal</span>
-            </div>
+            <Logo variant="compact" size="sm" showEdutech={false} />
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 hidden sm:inline border border-emerald-100">Student Portal</span>
           </div>
         </div>
 

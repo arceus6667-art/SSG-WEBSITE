@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { PageRoute } from '../../types';
 import { signOutStudent } from '../../lib/studentData';
+import { Logo } from '../../components/Logo';
 
 interface AdminLayoutProps {
   currentRoute: PageRoute;
@@ -57,13 +58,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ currentRoute, onNaviga
             onClick={() => onNavigate('admin')}
             className="flex items-center gap-2.5 cursor-pointer group"
           >
-            <div className="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-900">
-              <ShieldAlert className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="font-bold text-base tracking-tight text-white hidden sm:inline">SKILL SET GO</span>
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 ml-1.5 border border-indigo-500/30">Admin Command Center</span>
-            </div>
+            <Logo variant="compact" size="sm" inverted={true} showEdutech={false} />
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 ml-1.5 border border-emerald-500/30 hidden sm:inline">Admin Center</span>
           </div>
         </div>
 

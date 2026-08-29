@@ -21,10 +21,10 @@ export const Logo: React.FC<LogoProps> = ({
 }) => {
   // Dimensions based on size
   const sizeConfig = {
-    sm: { iconSize: 32, fontSize: 'text-sm sm:text-base', subSize: 'text-[9px]', height: 'h-8' },
-    md: { iconSize: 40, fontSize: 'text-lg sm:text-xl', subSize: 'text-[10px]', height: 'h-10' },
-    lg: { iconSize: 52, fontSize: 'text-2xl', subSize: 'text-xs', height: 'h-14' },
-    xl: { iconSize: 68, fontSize: 'text-3xl sm:text-4xl', subSize: 'text-sm', height: 'h-20' },
+    sm: { iconSize: 34, fontSize: 'text-sm sm:text-base', subSize: 'text-[9px]', height: 'h-8' },
+    md: { iconSize: 42, fontSize: 'text-lg sm:text-xl', subSize: 'text-[10px]', height: 'h-10' },
+    lg: { iconSize: 56, fontSize: 'text-2xl', subSize: 'text-xs', height: 'h-14' },
+    xl: { iconSize: 72, fontSize: 'text-3xl sm:text-4xl', subSize: 'text-sm', height: 'h-20' },
   }[size];
 
   const emblem = (
@@ -41,32 +41,28 @@ export const Logo: React.FC<LogoProps> = ({
         <defs>
           <linearGradient id="ssgOliveGreenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#2E6238" />
-            <stop offset="50%" stopColor="#3F7A4D" />
-            <stop offset="100%" stopColor="#679A52" />
+            <stop offset="50%" stopColor="#4A7C42" />
+            <stop offset="100%" stopColor="#78A74A" />
           </linearGradient>
           <linearGradient id="ssgArrowGrad" x1="0%" y1="50%" x2="100%" y2="50%">
-            <stop offset="0%" stopColor="#2D5A38" />
-            <stop offset="60%" stopColor="#417D4C" />
-            <stop offset="100%" stopColor="#5E9646" />
-          </linearGradient>
-          <linearGradient id="ssgDarkShell" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#0F172A" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#2B5B34" />
+            <stop offset="60%" stopColor="#437F46" />
+            <stop offset="100%" stopColor="#6C9F43" />
           </linearGradient>
         </defs>
 
-        {/* Outer Top & Left Charcoal Maze Ribbons */}
+        {/* 3D Hexagonal Cube / Maze Structure */}
         <g>
-          {/* Top roof polygon */}
+          {/* Top roof facet */}
           <path
             d="M200 35 L75 107 L75 185 L105 168 L105 125 L200 70 L295 125 L325 108 Z"
             fill={inverted ? '#F8FAFC' : '#111827'}
           />
           
-          {/* Left vertical facet & bottom-left return */}
+          {/* Left vertical facet & bottom-left corner */}
           <path
             d="M75 215 L75 295 L200 367 L240 344 L240 314 L200 337 L105 282 L105 232 Z"
-            fill={inverted ? '#F1F5F9' : '#1F2937'}
+            fill={inverted ? '#F1F5F9' : '#1E293B'}
           />
           
           {/* Central Inner S-curve / maze path */}
@@ -75,7 +71,7 @@ export const Logo: React.FC<LogoProps> = ({
             fill={inverted ? '#E2E8F0' : '#111827'}
           />
           
-          {/* Middle dark chevron bar */}
+          {/* Middle dark diagonal bar */}
           <path
             d="M175 185 L225 156 L225 188 L175 217 Z"
             fill={inverted ? '#CBD5E1' : '#1F2937'}
@@ -98,7 +94,7 @@ export const Logo: React.FC<LogoProps> = ({
           />
           <path
             d="M260 170 L288 154 L288 200 L260 200 Z"
-            fill="#3B6F45"
+            fill="#3F7A4D"
           />
         </g>
       </svg>
@@ -114,7 +110,7 @@ export const Logo: React.FC<LogoProps> = ({
   }
 
   return (
-    <div className={`flex items-center gap-2.5 select-none ${className}`}>
+    <div className={`flex items-center gap-3 select-none ${className}`}>
       {emblem}
       
       <div className="flex flex-col justify-center">
@@ -122,7 +118,7 @@ export const Logo: React.FC<LogoProps> = ({
           <span className={`font-black tracking-tight font-sans ${sizeConfig.fontSize} ${inverted ? 'text-white' : 'text-slate-900'}`}>
             SKILL SET
           </span>
-          <span className={`font-black tracking-tight font-sans ${sizeConfig.fontSize} text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-green-600 to-lime-600`}>
+          <span className="font-black tracking-tight font-sans text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-green-600 to-lime-600">
             GO
           </span>
         </div>
@@ -142,4 +138,3 @@ export const Logo: React.FC<LogoProps> = ({
     </div>
   );
 };
-
