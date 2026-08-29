@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="ssgGreenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="50%" stop-color="#22c55e" />
+      <stop offset="100%" stop-color="#84cc16" />
+    </linearGradient>
+    <linearGradient id="ssgArrowGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#2d5a38" />
+      <stop offset="60%" stop-color="#417d4c" />
+      <stop offset="100%" stop-color="#5e9646" />
+    </linearGradient>
+    <linearGradient id="ssgOliveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2e6238" />
+      <stop offset="50%" stop-color="#3f7a4d" />
+      <stop offset="100%" stop-color="#679a52" />
+    </linearGradient>
+  </defs>
+
+  <!-- Central Hexagonal 3D Emblem -->
+  <g transform="translate(125, 20) scale(0.65)">
+    <!-- Charcoal Ribbons -->
+    <path d="M200 35 L75 107 L75 185 L105 168 L105 125 L200 70 L295 125 L325 108 Z" fill="#111827" />
+    <path d="M75 215 L75 295 L200 367 L240 344 L240 314 L200 337 L105 282 L105 232 Z" fill="#1f2937" />
+    <path d="M125 145 L200 102 L275 145 L275 178 L245 161 L245 140 L200 115 L155 140 L155 240 L200 265 L200 295 L125 252 Z" fill="#111827" />
+    <path d="M175 185 L225 156 L225 188 L175 217 Z" fill="#1f2937" />
+    <path d="M175 235 L225 264 L225 296 L175 267 Z" fill="#111827" />
+
+    <!-- Forward Right Rising Green Arrow -->
+    <path d="M150 230 L275 230 L275 205 L335 242 L275 280 L275 255 L150 255 Z" fill="url(#ssgArrowGrad)" />
+
+    <!-- Lower Right Green Hexagon Facets -->
+    <path d="M275 270 L305 252 L305 300 L200 360 L200 330 L275 287 Z" fill="url(#ssgOliveGrad)" />
+    <path d="M260 170 L288 154 L288 200 L260 200 Z" fill="#3b6f45" />
+  </g>
+
+  <!-- Typography: SKILL SET GO -->
+  <g transform="translate(250, 340)" text-anchor="middle">
+    <text x="-40" y="0" font-family="'Inter', system-ui, -apple-system, sans-serif" font-weight="900" font-size="44" fill="#0f172a" letter-spacing="1">SKILL SET</text>
+    <text x="110" y="0" font-family="'Inter', system-ui, -apple-system, sans-serif" font-weight="900" font-size="44" fill="url(#ssgGreenGrad)" letter-spacing="1">GO</text>
+  </g>
+
+  <!-- EDUTECH -->
+  <g transform="translate(250, 385)" text-anchor="middle">
+    <text x="0" y="0" font-family="'Inter', system-ui, -apple-system, sans-serif" font-weight="800" font-size="18" fill="#64748b" letter-spacing="8">EDUTECH</text>
+  </g>
+
+  <!-- Tagline: LEARN . BUILD . PROVE -->
+  <g transform="translate(250, 425)" text-anchor="middle">
+    <text x="0" y="0" font-family="'Inter', system-ui, -apple-system, sans-serif" font-weight="700" font-size="14" fill="#4d7c0f" letter-spacing="5">LEARN • BUILD • PROVE</text>
+  </g>
+</svg>

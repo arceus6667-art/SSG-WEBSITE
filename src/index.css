@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+@layer utilities {
+  /* 3D Perspective & Depth System */
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+  .perspective-1500 {
+    perspective: 1500px;
+  }
+  .perspective-2000 {
+    perspective: 2000px;
+  }
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+
+  /* 3D Isometric View */
+  .isometric-hero {
+    transform: rotateX(12deg) rotateY(-14deg) rotateZ(3deg);
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s ease;
+  }
+  .isometric-hero:hover {
+    transform: rotateX(4deg) rotateY(-4deg) rotateZ(1deg) translateY(-8px);
+  }
+
+  /* 3D Tactile Card Lift */
+  .card-3d-lift {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .card-3d-lift:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 16px 32px -8px rgba(20, 83, 45, 0.12), 0 8px 16px -4px rgba(0, 0, 0, 0.04);
+  }
+
+  .card-3d-tactile {
+    background: #ffffff;
+    box-shadow: 
+      0 2px 4px rgba(0, 0, 0, 0.02),
+      0 10px 20px -3px rgba(15, 23, 42, 0.05),
+      0 0 0 1px rgba(226, 232, 240, 0.8),
+      inset 0 1px 0 rgba(255, 255, 255, 1);
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .card-3d-tactile:hover {
+    transform: translateY(-4px);
+    box-shadow: 
+      0 14px 28px -5px rgba(20, 83, 45, 0.14),
+      0 6px 12px -2px rgba(0, 0, 0, 0.04),
+      0 0 0 1.5px rgba(16, 185, 129, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 1);
+  }
+
+  /* 3D Push Buttons */
+  .btn-3d-primary {
+    position: relative;
+    background: #14472d;
+    color: #ffffff;
+    box-shadow: 0 4px 0 #0d2f1e, 0 8px 16px rgba(20, 71, 45, 0.25);
+    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .btn-3d-primary:hover {
+    background: #185435;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #0d2f1e, 0 12px 20px rgba(20, 71, 45, 0.3);
+  }
+  .btn-3d-primary:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #0d2f1e, 0 3px 6px rgba(20, 71, 45, 0.2);
+  }
+
+  .btn-3d-secondary {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #1e293b;
+    box-shadow: 0 3px 0 #e2e8f0, 0 6px 12px rgba(15, 23, 42, 0.04);
+    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .btn-3d-secondary:hover {
+    transform: translateY(-2px);
+    border-color: #94a3b8;
+    box-shadow: 0 5px 0 #e2e8f0, 0 10px 16px rgba(15, 23, 42, 0.08);
+  }
+  .btn-3d-secondary:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #e2e8f0, 0 2px 4px rgba(15, 23, 42, 0.04);
+  }
+
+  /* 3D Floating Badges */
+  .badge-3d-float {
+    box-shadow: 
+      0 12px 24px -4px rgba(0, 0, 0, 0.12),
+      0 4px 8px -2px rgba(0, 0, 0, 0.04),
+      0 0 0 1px rgba(226, 232, 240, 0.8),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  /* Dot pattern background */
+  .bg-dot-grid {
+    background-image: radial-gradient(rgba(16, 185, 129, 0.18) 1.5px, transparent 1.5px);
+    background-size: 20px 20px;
+  }
+  .bg-dot-grid-dark {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1.5px, transparent 1.5px);
+    background-size: 18px 18px;
+  }
+
+  /* Hide scrollbar for clean horizontal touch carousels */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Safe area padding for mobile notch/home bar */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+}
+
+/* Touch device active feedback */
+@media (hover: none) and (pointer: coarse) {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@keyframes floatSmooth {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(0.5deg);
+  }
+}
+
+@keyframes floatBadge {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-10px) scale(1.03);
+  }
+}
+
+.animate-float-hero {
+  animation: floatSmooth 6s ease-in-out infinite;
+}
+
+.animate-float-badge {
+  animation: floatBadge 4s ease-in-out infinite;
+}
+
