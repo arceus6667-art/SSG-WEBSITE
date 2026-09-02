@@ -9,11 +9,17 @@ export interface EmailMessage {
     | 'payment_submitted'
     | 'payment_verified'
     | 'enrollment_activated'
+    | 'onboarding_activated'
+    | 'email_verification'
+    | 'password_reset'
     | 'task_available'
     | 'submission_received'
     | 'credential_issued';
   data: {
     studentName: string;
+    candidateId?: string;
+    batchName?: string;
+    domain?: string;
     internshipTitle?: string;
     enrollmentId?: string;
     track?: string;
@@ -22,6 +28,8 @@ export interface EmailMessage {
     taskTitle?: string;
     credentialId?: string;
     grade?: string;
+    verificationLink?: string;
+    resetLink?: string;
     supportEmail?: string;
     [key: string]: any;
   };
@@ -123,6 +131,9 @@ export async function sendEmail(message: EmailMessage): Promise<EmailResult> {
 function renderEmailTemplate(template: EmailMessage['template'], data: EmailMessage['data']): string {
   const {
     studentName,
+    candidateId = '',
+    batchName = 'Batch 2026-A1',
+    domain = 'Web Development',
     internshipTitle = 'Professional Internship Program',
     enrollmentId = 'SSG-ENR-001',
     track = 'Verified',
@@ -131,6 +142,8 @@ function renderEmailTemplate(template: EmailMessage['template'], data: EmailMess
     taskTitle = '',
     credentialId = '',
     grade = 'Distinction',
+    verificationLink = 'https://skillsetgo.com/verify-email',
+    resetLink = 'https://skillsetgo.com/reset-password',
     supportEmail = 'support@skillsetgo.com'
   } = data;
 
@@ -211,6 +224,59 @@ function renderEmailTemplate(template: EmailMessage['template'], data: EmailMess
         </div>
         <p>You now have full access to all weekly mentor-guided tasks, live project repositories, and verified certificate credentials upon successful completion.</p>
         <a href="https://skillsetgo.com/dashboard" class="btn">Start Your Internship</a>
+      `);
+
+    case 'onboarding_activated':
+      return baseWrapper(`
+        <h2 style="color: #0f172a; margin-top: 0;">Welcome to Skillset Go! 🚀</h2>
+        <p>Hello <strong>${studentName}</strong>,</p>
+        <p>Congratulations! You have been selected and officially onboarded for the <strong>${internshipTitle}</strong> (${track} Track).</p>
+        
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; margin: 20px 0;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+            <tr>
+              <td style="padding: 6px 0; color: #64748b; font-weight: 600;">Candidate ID:</td>
+              <td style="padding: 6px 0; font-family: monospace; font-weight: 800; color: #4f46e5; text-align: right;">${candidateId || 'SG26-0001'}</td>
+            </tr>
+            <tr>
+              <td style="padding: 6px 0; color: #64748b; font-weight: 600;">Assigned Batch:</td>
+              <td style="padding: 6px 0; font-weight: 700; color: #0f172a; text-align: right;">${batchName}</td>
+            </tr>
+            <tr>
+              <td style="padding: 6px 0; color: #64748b; font-weight: 600;">Domain:</td>
+              <td style="padding: 6px 0; font-weight: 700; color: #0f172a; text-align: right;">${domain}</td>
+            </tr>
+            <tr>
+              <td style="padding: 6px 0; color: #64748b; font-weight: 600;">Track:</td>
+              <td style="padding: 6px 0; font-weight: 700; color: #16a34a; text-align: right;">${track}</td>
+            </tr>
+          </table>
+        </div>
+
+        <p>Your weekly roadmap and tasks have been populated in your student dashboard. Complete your profile and satisfy enrollment requirements to access all practical materials.</p>
+        <a href="https://skillsetgo.com/dashboard" class="btn">Access Student Workspace</a>
+      `);
+
+    case 'email_verification':
+      return baseWrapper(`
+        <h2 style="color: #0f172a; margin-top: 0;">Verify Your Email Address ✉️</h2>
+        <p>Hello <strong>${studentName}</strong>,</p>
+        <p>Thank you for signing up with Skillset Go EduTech. Please confirm your email address to secure your account and receive critical cohort announcements.</p>
+        <div style="text-align: center; margin: 28px 0;">
+          <a href="${verificationLink}" class="btn">Verify My Email</a>
+        </div>
+        <p style="font-size: 13px; color: #64748b;">If you did not sign up for an account, please ignore this email.</p>
+      `);
+
+    case 'password_reset':
+      return baseWrapper(`
+        <h2 style="color: #0f172a; margin-top: 0;">Reset Your Password 🔒</h2>
+        <p>Hello <strong>${studentName}</strong>,</p>
+        <p>We received a request to reset the password for your Skillset Go EduTech account. Click the button below to choose a new password:</p>
+        <div style="text-align: center; margin: 28px 0;">
+          <a href="${resetLink}" class="btn">Set New Password</a>
+        </div>
+        <p style="font-size: 13px; color: #64748b;">This link will expire in 60 minutes. If you did not request a password reset, you can safely ignore this email.</p>
       `);
 
     case 'enrollment_activated':

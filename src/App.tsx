@@ -57,6 +57,8 @@ export default function App() {
     if (path.includes('/how-it-works') || hash.includes('how-it-works')) return { route: 'how-it-works' };
     if (path.includes('/contact') || hash.includes('contact')) return { route: 'contact' };
     if (path.includes('/internships') || hash.includes('internships')) return { route: 'internships' };
+    if (path.includes('/apply-success') || hash.includes('apply-success')) return { route: 'apply-success' };
+    if (path.includes('/apply') || hash.includes('apply')) return { route: 'apply' };
     if (path.includes('/dashboard') || hash.includes('dashboard')) return { route: 'dashboard' };
     if (path.includes('/admin') || hash.includes('admin')) return { route: 'admin' };
     return { route: 'home' };
@@ -97,6 +99,8 @@ export default function App() {
       'about': '/about',
       'how-it-works': '/how-it-works',
       'contact': '/contact',
+      'apply': '/apply',
+      'apply-success': '/apply-success',
       'dashboard': '/dashboard',
       'admin': '/admin',
     };

@@ -127,7 +127,7 @@ export const ApplyPage: React.FC<ApplyPageProps> = ({ slug, onNavigate, onOpenLo
         console.warn('Email trigger non-blocking:', err);
       }
 
-      onNavigate('application-success', newEnrollment.id);
+      onNavigate('apply-success', newEnrollment.id);
     } catch (err: any) {
       setErrorMsg(err?.message || 'Failed to submit application. Please try again.');
     } finally {

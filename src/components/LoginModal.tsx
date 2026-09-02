@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { X, LogIn, UserPlus, Lock, Mail, User, Sparkles, ShieldCheck, ArrowRight, CheckCircle2, Key, Info, Copy, Check, ExternalLink } from 'lucide-react';
+import { X, LogIn, UserPlus, Lock, Mail, User, Sparkles, ShieldCheck, ArrowRight, CheckCircle2, Key, Info, Copy, Check, ExternalLink, Compass, Award } from 'lucide-react';
 import { signInStudent, signUpStudent, resetPassword, signInWithGoogle } from '../lib/studentData';
 import { getGoogleClientId } from '../lib/googleAuth';
+import { generateCandidateId, getDomainCode } from '../lib/candidateId';
 import { PageRoute } from '../types';
 import { Logo } from './Logo';
 
@@ -11,11 +12,25 @@ interface LoginModalProps {
   onNavigate: (route: PageRoute) => void;
 }
 
+const AVAILABLE_DOMAINS = [
+  { id: 'web', name: 'Full-Stack Web Engineering', code: 'FS' },
+  { id: 'ai', name: 'Artificial Intelligence & Machine Learning', code: 'AI' },
+  { id: 'ds', name: 'Data Science & Analytics', code: 'DS' },
+  { id: 'cs', name: 'Cybersecurity & Ethical Hacking', code: 'CS' },
+  { id: 'cloud', name: 'Cloud Computing & DevOps', code: 'CL' },
+  { id: 'mobile', name: 'Mobile App Development', code: 'MO' },
+  { id: 'ux', name: 'UI/UX & Product Design', code: 'UX' },
+  { id: 'py', name: 'Python Software Development', code: 'PY' },
+  { id: 'java', name: 'Java Enterprise Development', code: 'JV' }
+];
+
 export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onNavigate }) => {
   const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
+  const [selectedDomain, setSelectedDomain] = useState('Full-Stack Web Engineering');
+  const [selectedTrack, setSelectedTrack] = useState<'Free' | 'Verified'>('Verified');
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [showGoogleConfigGuide, setShowGoogleConfigGuide] = useState(false);
@@ -28,6 +43,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onNavig
 
   const hasConfiguredClientId = !!getGoogleClientId();
   const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
+  const previewCandidateId = generateCandidateId(selectedDomain, 128);
 
   const copyOriginToClipboard = () => {
     navigator.clipboard.writeText(currentOrigin);
@@ -45,7 +61,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onNavig
       if (error) {
         setErrorMsg(error);
       } else if (user) {
-        setSuccessMsg(`Signed in as ${user.full_name || user.email}! Loading your student portal...`);
+        setSuccessMsg(`Signed in as ${user.full_name || user.email}! Loading student dashboard...`);
         setTimeout(() => {
           onClose();
           onNavigate('dashboard');
@@ -70,7 +86,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onNavig
         if (error) {
           setErrorMsg(error);
         } else if (user) {
-          setSuccessMsg('Login successful! Redirecting to dashboard...');
+          setSuccessMsg('Login successful! Redirecting to student dashboard...');
           setTimeout(() => {
             onClose();
             onNavigate('dashboard');
@@ -87,11 +103,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onNavig
           setLoading(false);
           return;
         }
-        const { user, error } = await signUpStudent(email, password, fullName);
+        const { user, error, candidateId } = await signUpStudent(email, password, fullName, selectedDomain, selectedTrack);
         if (error) {
           setErrorMsg(error);
         } else if (user) {
-          setSuccessMsg('Account created successfully! Welcome to SKILL SET GO.');
+          setSuccessMsg(`Account created! Candidate ID: ${candidateId || user.candidate_id}. Redirecting...`);
           setTimeout(() => {
             onClose();
             onNavigate('dashboard');
@@ -123,7 +139,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onNavig
           <X className="w-5 h-5" />
         </button>
 
-        <div className="text-center space-y-3 mb-6">
+        <div className="text-center space-y-2.5 mb-5">
           <div className="flex justify-center">
             <Logo variant="compact" size="md" with3DEffect={true} />
           </div>
@@ -134,14 +150,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onNavig
           </h3>
           <p className="text-xs text-slate-600 font-medium">
             {mode === 'login' && 'Access your active internships, tasks, and verified credentials.'}
-            {mode === 'signup' && 'Join SKILL SET GO to start project-based internships.'}
+            {mode === 'signup' && 'Register to receive your unique Candidate ID & roadmap.'}
             {mode === 'forgot' && 'Enter your registered email to receive reset instructions.'}
           </p>
         </div>
 
         {/* Mode Switcher Tabs */}
         {mode !== 'forgot' && (
-          <div className="flex bg-emerald-50/80 p-1 rounded-2xl mb-5 border border-emerald-100">
+          <div className="flex bg-emerald-50/80 p-1 rounded-2xl mb-4 border border-emerald-100">
             <button
               type="button"
               onClick={() => { setMode('login'); setErrorMsg(null); setSuccessMsg(null); }}
@@ -177,14 +193,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onNavig
           </div>
         )}
 
-        {/* Sign in with Google Button (for Login and Signup modes) */}
+        {/* Google OAuth Button */}
         {mode !== 'forgot' && (
-          <div className="space-y-3 mb-5">
+          <div className="space-y-3 mb-4">
             <button
               type="button"
               onClick={handleGoogleSignIn}
               disabled={loading || googleLoading}
-              className="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-xl sm:rounded-2xl border-2 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/30 active:bg-slate-100 text-slate-800 font-bold text-sm shadow-sm hover:shadow transition-all cursor-pointer min-h-[48px] bg-white group disabled:opacity-60"
+              className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl border-2 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/30 active:bg-slate-100 text-slate-800 font-bold text-sm shadow-xs hover:shadow transition-all cursor-pointer min-h-[46px] bg-white group disabled:opacity-60"
             >
               {googleLoading ? (
                 <span className="w-5 h-5 border-2 border-slate-400 border-t-emerald-600 rounded-full animate-spin" />
@@ -217,64 +233,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onNavig
               </span>
             </button>
 
-            {/* Google OAuth setup info toggle */}
-            <div className="flex items-center justify-between px-1 text-[11px]">
-              <span className="text-slate-500 flex items-center gap-1 font-medium">
-                <span className={`w-2 h-2 rounded-full ${hasConfiguredClientId ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-                {hasConfiguredClientId ? 'Live Google OAuth Active' : 'Instant 1-Click Google Sign-In'}
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowGoogleConfigGuide(!showGoogleConfigGuide)}
-                className="text-emerald-700 hover:text-emerald-900 font-bold inline-flex items-center gap-1 hover:underline cursor-pointer"
-              >
-                <Key className="w-3 h-3 text-emerald-600" />
-                <span>{showGoogleConfigGuide ? 'Hide Setup Info' : 'Google Key Setup'}</span>
-              </button>
-            </div>
-
-            {/* Collapsible Google Client ID Guide */}
-            {showGoogleConfigGuide && (
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-left space-y-2.5 text-xs animate-fadeIn text-slate-700">
-                <div className="flex items-center justify-between border-b border-slate-200/80 pb-1.5">
-                  <span className="font-bold text-slate-900 flex items-center gap-1.5">
-                    <Key className="w-3.5 h-3.5 text-emerald-600" />
-                    Google OAuth Client ID Setup
-                  </span>
-                  <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
-                    {hasConfiguredClientId ? 'Configured' : 'Ready to Connect'}
-                  </span>
-                </div>
-
-                <p className="text-[11px] text-slate-600 leading-relaxed">
-                  To enable live Google accounts from Google Cloud Console:
-                </p>
-
-                <div className="space-y-1.5 bg-white p-2.5 rounded-xl border border-slate-200 font-mono text-[10px]">
-                  <div className="text-slate-500 font-sans font-bold">1. Authorized JavaScript Origin:</div>
-                  <div className="flex items-center justify-between gap-2 bg-slate-50 px-2 py-1 rounded border border-slate-200 break-all text-slate-800 font-semibold">
-                    <span>{currentOrigin || 'Your current app URL'}</span>
-                    <button
-                      type="button"
-                      onClick={copyOriginToClipboard}
-                      className="p-1 text-slate-500 hover:text-emerald-700 shrink-0 cursor-pointer"
-                      title="Copy Origin"
-                    >
-                      {copiedOrigin ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                    </button>
-                  </div>
-                  <div className="text-slate-500 font-sans font-bold pt-1">2. Environment Variable Name:</div>
-                  <div className="bg-slate-50 px-2 py-1 rounded border border-slate-200 text-emerald-800 font-bold">
-                    VITE_GOOGLE_CLIENT_ID
-                  </div>
-                </div>
-
-                <p className="text-[10px] text-slate-500">
-                  Add <code className="font-bold text-slate-700">VITE_GOOGLE_CLIENT_ID</code> in AI Studio Settings (or .env). The app will automatically switch from simulated 1-click mode to live Google OAuth popups!
-                </p>
-              </div>
-            )}
-
             {/* Divider */}
             <div className="relative flex items-center justify-center pt-1">
               <div className="border-t border-slate-200 w-full" />
@@ -285,30 +243,65 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onNavig
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3.5">
           {mode === 'signup' && (
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                Full Name
-              </label>
-              <div className="relative">
-                <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                  <User className="w-4 h-4" />
-                </span>
-                <input
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Rahul Sharma"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-medium"
-                />
+            <>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                  Full Name
+                </label>
+                <div className="relative">
+                  <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <User className="w-4 h-4" />
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="e.g. Rahul Sharma"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-medium"
+                  />
+                </div>
               </div>
-            </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                  Select Domain
+                </label>
+                <div className="relative">
+                  <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <Compass className="w-4 h-4" />
+                  </span>
+                  <select
+                    value={selectedDomain}
+                    onChange={(e) => setSelectedDomain(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-medium bg-white"
+                  >
+                    {AVAILABLE_DOMAINS.map(d => (
+                      <option key={d.id} value={d.name}>
+                        {d.name} ({d.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Candidate ID Format Preview */}
+              <div className="p-2.5 bg-indigo-50/70 border border-indigo-100 rounded-xl flex items-center justify-between text-xs">
+                <div>
+                  <span className="text-indigo-600 font-semibold block text-[10px] uppercase tracking-wider">Candidate ID Format</span>
+                  <span className="font-mono font-bold text-indigo-900">{previewCandidateId}</span>
+                </div>
+                <span className="text-[10px] bg-indigo-100 text-indigo-800 font-bold px-2 py-0.5 rounded-full">
+                  Auto-Assigned
+                </span>
+              </div>
+            </>
           )}
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
               Email Address
             </label>
             <div className="relative">
@@ -321,14 +314,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onNavig
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="e.g. student@skillsetgo.com"
-                className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-medium"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-medium"
               />
             </div>
           </div>
 
           {mode !== 'forgot' && (
             <div>
-              <div className="flex items-center justify-between mb-1.5">
+              <div className="flex items-center justify-between mb-1">
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
                   Password
                 </label>
@@ -352,7 +345,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onNavig
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-medium"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-medium"
                 />
               </div>
             </div>
@@ -402,14 +395,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onNavig
           <button
             type="submit"
             disabled={loading || googleLoading || (mode === 'signup' && !termsAccepted)}
-            className="btn-3d-primary text-white w-full py-3.5 px-4 rounded-xl text-sm font-black flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer min-h-[46px] transition-opacity"
+            className="btn-3d-primary text-white w-full py-3 px-4 rounded-xl text-sm font-black flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer min-h-[46px] transition-opacity"
           >
             {loading ? (
               <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : (
               <>
                 {mode === 'login' && 'Sign In with Email'}
-                {mode === 'signup' && 'Complete Registration'}
+                {mode === 'signup' && 'Complete Registration & Get ID'}
                 {mode === 'forgot' && 'Send Reset Instructions'}
                 <ArrowRight className="w-4 h-4" />
               </>
@@ -426,11 +419,21 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onNavig
             </button>
           )}
 
-          <div className="pt-2 text-center border-t border-slate-100">
-            <p className="text-[11px] text-slate-500 flex items-center justify-center gap-1 font-semibold">
+          <div className="pt-2 text-center border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+            <span className="flex items-center gap-1 font-semibold">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              Official Verification & Security System
-            </p>
+              Verified Identity System
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onNavigate('admin');
+              }}
+              className="text-indigo-600 hover:text-indigo-800 font-bold hover:underline"
+            >
+              Staff / Admin Portal &rarr;
+            </button>
           </div>
         </form>
       </div>
